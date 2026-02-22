@@ -30,16 +30,37 @@ const config: Config = {
         },
       },
       animation: {
-        "float-slow": "float 6s ease-in-out infinite",
-        "float-medium": "float 4s ease-in-out infinite",
-        "float-fast": "float 3s ease-in-out infinite",
+        "float-slow": "float 8s ease-in-out infinite",
+        "float-medium": "float-reverse 6s ease-in-out infinite",
+        "float-fast": "float-organic 5s ease-in-out infinite",
+        "float-delayed": "float 7s ease-in-out 2s infinite",
         "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",
+        "blob-spin": "spin-slow 20s linear infinite",
+        "blob-bounce": "blob-bounce 15s ease-in-out infinite",
       },
       keyframes: {
         float: {
-          "0%, 100%": { transform: "translateY(0)" },
-          "50%": { transform: "translateY(-15px)" },
+          "0%, 100%": { transform: "translateY(0px) rotate(0deg)" },
+          "50%": { transform: "translateY(-15px) rotate(1deg)" },
         },
+        "float-reverse": {
+          "0%, 100%": { transform: "translateY(0px) rotate(0deg)" },
+          "50%": { transform: "translateY(15px) rotate(-1deg)" },
+        },
+        "float-organic": {
+          "0%, 100%": { transform: "translate(0px, 0px) rotate(0deg)" },
+          "33%": { transform: "translate(10px, -15px) rotate(1deg)" },
+          "66%": { transform: "translate(-5px, 10px) rotate(-1deg)" },
+        },
+        "spin-slow": {
+          "0%": { transform: "rotate(0deg)" },
+          "100%": { transform: "rotate(360deg)" },
+        },
+        "blob-bounce": {
+          "0%, 100%": { transform: "translate(0, 0) scale(1)" },
+          "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+          "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+        }
       },
     },
   },

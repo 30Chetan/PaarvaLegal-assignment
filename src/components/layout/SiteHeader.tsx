@@ -1,7 +1,7 @@
 "use client";
 
 import { useTheme } from "next-themes";
-import { Scale, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useEffect, useState } from "react";
 
 export function SiteHeader() {
@@ -14,18 +14,9 @@ export function SiteHeader() {
 
     return (
         <header
-            className="absolute top-0 w-full px-6 md:px-12 py-6 flex justify-between items-center z-50 pointer-events-none"
+            className="absolute top-0 w-full px-6 md:px-12 py-6 flex justify-end items-center z-50 pointer-events-none"
             aria-label="Site Header"
         >
-            <div className="flex items-center gap-3 pointer-events-auto">
-                <div className="bg-blue-600 p-2 md:p-2.5 rounded-xl text-white shadow-sm shadow-blue-500/20">
-                    <Scale size={24} strokeWidth={2.5} aria-hidden="true" />
-                </div>
-                <span className="text-xl md:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-                    PaarvaLegal
-                </span>
-            </div>
-
             {mounted && (
                 <button
                     onClick={() => setTheme(theme === "dark" ? "light" : "dark")}

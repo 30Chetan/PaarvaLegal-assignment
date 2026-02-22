@@ -1,7 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { FileText, Gavel, CheckSquare, Receipt } from "lucide-react";
 import { FloatingCard } from "@/components/FloatingCard";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -13,80 +13,101 @@ export default function Home() {
     setMounted(true);
   }, []);
 
+  const containerRef = useRef<HTMLElement>(null);
+
+  // Sophisticated scroll-linked parallax physics
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"],
+  });
+
+  const yText = useTransform(scrollYProgress, [0, 1], [0, 200]);
+  const opacityText = useTransform(scrollYProgress, [0, 0.5], [1, 0]);
+  const yCards = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const opacityCards = useTransform(scrollYProgress, [0, 0.8], [1, 0.2]);
+
   return (
     <main className="relative min-h-[100dvh] bg-[#F5F7FA] dark:bg-[#0B1120] selection:bg-blue-500/30 selection:text-white overflow-hidden">
-      {/* Background Blobs - fixed opacity, blurs, and z-index */}
+      {/* Background Graphic Pills */}
       <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden">
-        <div className="absolute top-[10%] right-[10%] w-[30%] h-[150px] rounded-full bg-[#E8EDF5] dark:bg-[#1E293B] blur-3xl opacity-40 mix-blend-multiply dark:mix-blend-screen" />
-        <div className="absolute top-[40%] right-[-5%] w-[40%] h-[150px] rounded-full bg-[#E8EDF5] dark:bg-[#1E293B] blur-3xl opacity-40 mix-blend-multiply dark:mix-blend-screen" />
-        <div className="absolute top-[50%] left-[-10%] w-[30%] h-[150px] rounded-full bg-[#E8EDF5] dark:bg-[#1E293B] blur-3xl opacity-40 mix-blend-multiply dark:mix-blend-screen" />
-        <div className="absolute bottom-[10%] left-[10%] w-[40%] h-[150px] rounded-full bg-[#E8EDF5] dark:bg-[#1E293B] blur-3xl opacity-40 mix-blend-multiply dark:mix-blend-screen" />
+        {/* Left Side Pills */}
+        <div className="absolute top-[45%] left-[-5%] w-[20%] h-[80px] lg:h-[120px] rounded-full bg-[#E8EEF6] dark:bg-slate-800/40" />
+        <div className="absolute top-[65%] left-[-2%] w-[25%] h-[80px] lg:h-[120px] rounded-full bg-[#E8EEF6] dark:bg-slate-800/40" />
+        <div className="absolute top-[85%] left-[-10%] w-[35%] h-[80px] lg:h-[120px] rounded-full bg-[#E8EEF6] dark:bg-slate-800/40" />
+
+        {/* Right Side Pills */}
+        <div className="absolute top-[18%] right-[-5%] w-[25%] h-[80px] lg:h-[120px] rounded-full bg-[#E8EEF6] dark:bg-slate-800/40" />
+        <div className="absolute top-[34%] right-[-10%] w-[35%] h-[80px] lg:h-[120px] rounded-full bg-[#E8EEF6] dark:bg-slate-800/40" />
+        <div className="absolute top-[50%] right-[-2%] w-[20%] h-[80px] lg:h-[120px] rounded-full bg-[#E8EEF6] dark:bg-slate-800/40" />
       </div>
 
       <SiteHeader />
 
       {/* Proper container with max-width and mx-auto */}
-      <section aria-label="Hero Introduction" className="relative z-10 mx-auto max-w-7xl px-6 md:px-12 flex flex-col lg:flex-row min-h-[100dvh] items-center justify-between pt-32 pb-16 gap-12 lg:gap-8 w-full">
+      <section ref={containerRef} aria-label="Hero Introduction" className="relative z-10 mx-auto max-w-7xl px-6 md:px-12 flex flex-col lg:flex-row min-h-[100dvh] items-center lg:items-start justify-between pt-16 lg:pt-20 pb-16 gap-12 lg:gap-8 w-full">
 
-        {/* Left Text Content strictly matching reference */}
+        {/* Left Text Content strictly matching reference with Parallax Staggers */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, ease: "easeOut" }}
+          style={{ y: yText, opacity: opacityText }}
+          initial="hidden"
+          animate="visible"
+          variants={{
+            hidden: { opacity: 0 },
+            visible: {
+              opacity: 1,
+              transition: { staggerChildren: 0.15, delayChildren: 0.1 }
+            }
+          }}
           className="flex-1 flex flex-col items-start w-full max-w-2xl lg:max-w-none lg:pr-8"
         >
-          <h1 className="text-5xl md:text-6xl font-light tracking-tight text-[#707A99] dark:text-slate-300 mb-8 leading-tight">
+          <motion.h1 variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } } }} className="text-5xl md:text-6xl lg:text-[4.2rem] font-light tracking-tight text-[#7E8BAA] dark:text-slate-300 mb-6 leading-[1.05]">
             A single platform to <br className="hidden sm:block" />
-            <span className="font-bold text-[#636F9D] dark:text-slate-100">manage</span> every part of <br className="hidden sm:block" />
-            your <span className="font-bold text-[#636F9D] dark:text-slate-100">legal work</span>
-          </h1>
+            <span className="font-bold text-[#5A6588] dark:text-slate-100">manage</span> every part of <br className="hidden sm:block" />
+            your <span className="font-bold text-[#5A6588] dark:text-slate-100">legal work</span>
+          </motion.h1>
 
-          <p className="text-xl md:text-2xl text-[#3B4AE8] dark:text-blue-400 max-w-xl leading-relaxed font-normal">
-            Track matters, coordinate schedules, manage clients, centralize documents, and handle communication - all in one system.
-          </p>
+          <motion.p variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] } } }} className="text-lg md:text-xl lg:text-[1.2rem] text-[#3951F8] dark:text-blue-400 max-w-xl leading-[1.4] font-normal">
+            Track matters, coordinate schedules, manage<br className="hidden sm:block" />
+            clients, centralize documents, and handle<br className="hidden sm:block" />
+            communication - all in one system.
+          </motion.p>
         </motion.div>
 
         {/* Right Floating Visualization */}
         {mounted && (
           <motion.div
-            initial="hidden"
-            animate="show"
-            variants={{
-              hidden: { opacity: 0 },
-              show: {
-                opacity: 1,
-                transition: {
-                  staggerChildren: 0.15,
-                  delayChildren: 0.2,
-                }
-              }
-            }}
-            className="flex-1 relative w-full h-[450px] md:h-[500px] lg:h-[700px] hidden md:block mt-12 lg:mt-0"
+            style={{ y: yCards, opacity: opacityCards }}
+            className="flex-1 relative hidden md:flex items-center justify-center mt-12 lg:mt-24 xl:mt-32"
           >
-            {/* 
-                  Cards do not overlap awkwardly.
-                  Consistent spacing, subtle rotations using transform classes.
-                  Cards stay within container.
-                */}
+            <motion.div
+              initial="hidden" animate="show"
+              variants={{ show: { transition: { staggerChildren: 0.1 } } }}
+              className="relative w-[600px] h-[550px] scale-75 lg:scale-100 origin-center"
+            >
+              {/* Billing - Top Right */}
+              <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-30 top-[60px] left-[260px] w-max">
+                <FloatingCard color="blue" icon={Receipt} label="Billing" className="transform rotate-[12deg]" animationClass="animate-float-medium hover:-translate-y-2" />
+              </motion.div>
 
-            <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-20 top-[15%] lg:top-[25%] left-[0%] lg:left-[5%] w-max">
-              <FloatingCard color="orange" icon={Gavel} label="Matters" className="transform -rotate-3 lg:-rotate-6" animationClass="animate-float-slow" />
-            </motion.div>
+              {/* Matters - Mid Left */}
+              <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-20 top-[220px] left-[-20px] w-max">
+                <FloatingCard color="orange" icon={Gavel} label="Matters" className="transform -rotate-[16deg]" animationClass="animate-float-slow hover:-translate-y-2" />
+              </motion.div>
 
-            <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-30 top-[0%] lg:top-[10%] right-[0%] lg:right-[10%] w-max">
-              <FloatingCard color="blue" icon={Receipt} label="Billing" className="transform rotate-2 lg:rotate-3" animationClass="animate-float-medium" />
-            </motion.div>
+              {/* Portal - Center */}
+              <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-40 top-[300px] left-[220px] w-max">
+                <FloatingCard color="purple" variant="portal" label="John Doe" className="transform -rotate-[2deg]" animationClass="animate-float-fast hover:-translate-y-2" />
+              </motion.div>
 
-            <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-40 top-[40%] lg:top-[45%] left-[15%] lg:left-[25%] w-max">
-              <FloatingCard color="purple" variant="portal" label="John Doe" className="transform -rotate-1 lg:-rotate-2" animationClass="animate-float-fast" />
-            </motion.div>
+              {/* Tasks - Bottom Left */}
+              <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-20 top-[430px] left-[70px] w-max">
+                <FloatingCard color="dark" icon={CheckSquare} label="Tasks" className="transform rotate-0" animationClass="animate-float-delayed hover:-translate-y-2" />
+              </motion.div>
 
-            <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-20 bottom-[15%] lg:bottom-[20%] left-[5%] lg:left-[10%] w-max">
-              <FloatingCard color="dark" icon={CheckSquare} label="Tasks" className="transform rotate-1 lg:rotate-2" animationClass="animate-float-slow" />
-            </motion.div>
-
-            <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-10 bottom-[0%] lg:bottom-[5%] right-[0%] lg:right-[5%] w-max">
-              <FloatingCard color="dark" icon={FileText} label="Documents" className="transform -rotate-2 lg:-rotate-3" animationClass="animate-float-medium" />
+              {/* Documents - Bottom Right */}
+              <motion.div variants={{ hidden: { opacity: 0, y: 20 }, show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 80, damping: 15 } } }} className="absolute z-10 top-[420px] left-[360px] w-max">
+                <FloatingCard color="dark" icon={FileText} label="Documents" className="transform -rotate-[8deg]" animationClass="animate-float-medium hover:-translate-y-2" />
+              </motion.div>
             </motion.div>
           </motion.div>
         )}
